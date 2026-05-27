@@ -10,6 +10,15 @@ from odoo.tools import DotDict
 from odoo.addons.website.tools import MockRequest
 
 
+def _get_or_create(env, vals):
+    """Return the endpoint with the route of `vals`, create it if missing.
+
+    On 18.0 the module still ships demo endpoints with the same routes.
+    """
+    endpoint = env["endpoint.endpoint"].search([("route", "=", vals["route"])])
+    return endpoint or env["endpoint.endpoint"].create(vals)
+
+
 def _setup_demo_records(env):
     """Create demo records for tests."""
     demo_user = env["res.users"].search([("login", "=", "demo")], limit=1)
@@ -18,16 +27,18 @@ def _setup_demo_records(env):
             {"login": "demo", "name": "Marc Demo", "groups_id": [(6, 0, [])]}
         )
     endpoints = env["endpoint.endpoint"]
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 1",
             "route": "/demo/one",
             "request_method": "GET",
             "exec_mode": "code",
             "code_snippet": 'result = {"response": Response("ok")}',
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 2",
             "route": "/demo/as_demo_user",
@@ -38,9 +49,10 @@ def _setup_demo_records(env):
             "code_snippet": (
                 'result = {"response": Response("My name is: " + user.name)}'
             ),
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 3",
             "route": "/demo/json_data",
@@ -49,9 +61,10 @@ def _setup_demo_records(env):
             "exec_as_user_id": demo_user.id,
             "exec_mode": "code",
             "code_snippet": 'result = {"payload": {"a": 1, "b": 2}}',
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 4",
             "route": "/demo/raise_not_found",
@@ -60,9 +73,10 @@ def _setup_demo_records(env):
             "exec_as_user_id": demo_user.id,
             "exec_mode": "code",
             "code_snippet": "raise werkzeug.exceptions.NotFound()",
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 5",
             "route": "/demo/raise_validation_error",
@@ -73,9 +87,10 @@ def _setup_demo_records(env):
             "code_snippet": (
                 'raise exceptions.ValidationError("Sorry, you cannot do this!")'
             ),
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 6",
             "route": "/demo/value_from_request",
@@ -86,9 +101,10 @@ def _setup_demo_records(env):
             "code_snippet": (
                 'result = {"response": Response(request.params.get("your_name", ""))}'
             ),
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 7",
             "route": "/demo/bad_method",
@@ -99,9 +115,10 @@ def _setup_demo_records(env):
             "code_snippet": (
                 'result = {"payload": "Method used:" + request.httprequest.method}'
             ),
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 8",
             "route": "/demo/schema",
@@ -118,9 +135,10 @@ def _setup_demo_records(env):
                 "  data:\n"
                 "    type: array\n"
             ),
-        }
+        },
     )
-    endpoints += env["endpoint.endpoint"].create(
+    endpoints += _get_or_create(
+        env,
         {
             "name": "Demo Endpoint 9",
             "route": "/demo/schema-xml",
@@ -135,7 +153,7 @@ def _setup_demo_records(env):
                 '<xs:element name="greeting" type="xs:string"/>'
                 "</xs:schema>"
             ),
-        }
+        },
     )
     return endpoints
 
